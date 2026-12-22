@@ -1,20 +1,19 @@
-<p align="center">
-  <img src="Design/readme/hero.png" width="100%" alt="Anonymous Notepad, a text and code editor for Windows: the title in heavy pink and orange letters over a coastal sunset, next to three tilted screenshots of the editor in dark, sea-blue and light themes" />
-</p>
+<img src="Design/readme/red/hero.webp" width="100%" alt="Anonymous Notepad keeps its mouth shut. A man in a flat cap, sunglasses and a red bandana holds a gloved finger to his lips in front of a red sun.">
 
-<p align="center">
-  <a href="https://github.com/ElDiablo66/anonymous-notepad/releases/latest"><img src="https://shieldcn.dev/badge/download-latest%20installer.svg?gradient=ffd27a,ff6a9a,b56dff&size=lg&font=geist&labelTextColor=0b0418&valueColor=0b0418" alt="Download the latest installer" /></a>
+<p>
+<a href="https://github.com/ElDiablo66/anonymous-notepad/releases/latest"><img src="Design/readme/red/download.webp" width="260" alt="Download for Windows"></a>
 </p>
-<p align="center">
-  <img src="https://shieldcn.dev/badge/Windows-11-ffc46b.svg?split=true&font=geist&labelTextColor=0b0418&valueColor=0b0418" alt="Windows 11" />
-  <img src="https://shieldcn.dev/badge/built%20with-Rust%20%2B%20Tauri%202-b56dff.svg?split=true&font=geist" alt="Built with Rust and Tauri 2" />
-  <a href="LICENSE"><img src="https://shieldcn.dev/badge/licence-MIT-4fd8e0.svg?split=true&font=geist&labelTextColor=0b0418&valueColor=0b0418" alt="MIT licence" /></a>
-  <img src="https://shieldcn.dev/badge/network-updates only-6fe0a8.svg?split=true&font=geist&labelTextColor=0b0418&valueColor=0b0418" alt="Network use: update checks only" />
+<p>
+<a href="https://github.com/ElDiablo66/anonymous-notepad/releases/latest"><img src="https://img.shields.io/github/v/release/ElDiablo66/anonymous-notepad?style=flat-square&label=latest&labelColor=1a0508&color=ce1026" alt="Latest release"></a>
+<img src="https://img.shields.io/badge/Windows-11-ce1026?style=flat-square&labelColor=1a0508" alt="Windows 11">
+<img src="https://img.shields.io/badge/built%20with-Rust%20%2B%20Tauri%202-ce1026?style=flat-square&labelColor=1a0508" alt="Built with Rust and Tauri 2">
+<a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-ce1026?style=flat-square&labelColor=1a0508" alt="MIT licence"></a>
+<img src="https://img.shields.io/badge/network-updates%20only-ce1026?style=flat-square&labelColor=1a0508" alt="Network use: update checks only">
 </p>
 
 # Anonymous Notepad
 
-A text and code editor for Windows that looks like dusk on a Florida causeway: pink and orange sunsets, palm trees, neon on dark water. Tabs survive a restart, search reaches across whole folders, and the everyday text chores are built in. There is no account, no cloud and no assistant.
+A text and code editor for Windows that looks like dusk on a Florida causeway: pink and orange sunsets, palm trees, neon on dark water. It also keeps its mouth shut: you don't make an account, and it never sends your files anywhere. Restart your PC and your tabs are still there, even the ones you never saved.
 
 The file work is written in Rust. The window is a [Tauri 2](https://tauri.app) app and the editor is [CodeMirror 6](https://codemirror.net).
 
@@ -28,9 +27,7 @@ The feature list comes from reading what Notepad++ and Windows Notepad users ask
 
 ## Themes
 
-<p align="center">
-  <img src="Design/readme/themes.png" width="100%" alt="The six themes as tilted screenshots, each tagged with its station: Flamingo morning 88.1, Golden hour 92.7, Vice night 96.3, Ocean drive 99.9, Everglades 103.5 and Neon noir 107.1" />
-</p>
+<img src="Design/readme/red/themes.webp" width="100%" alt="The six themes as tilted screenshots, each tagged with its station: Flamingo morning 88.1, Golden hour 92.7, Vice night 96.3, Ocean drive 99.9, Everglades 103.5 and Neon noir 107.1">
 
 - Six themes sit as stations on a radio dial in the status bar. `Ctrl+Alt+T` tunes to the next one.
 - Flamingo morning is the light theme and Neon noir the high-contrast one; the other four are dusk themes.
@@ -68,7 +65,7 @@ As of November 2026, from the sources in [docs/research.md](docs/research.md).
 | Unsaved tabs survive a restart | Yes | Yes | Yes |
 | Save on focus loss | Built in | Plugin | No |
 | Install without administrator rights | Yes | Open request | Preinstalled |
-| Account or AI features | None | None | AI tools with a Microsoft account |
+| Needs an account | No | No | Only for some of its tools |
 | Syntax colours, regex, line tools | Yes | Yes | No |
 | JSON, Base64 and URL tools | Built in | Plugins | No |
 | Themes cover every panel | Yes | Not plugin dialogs | Light and dark only |
@@ -138,6 +135,8 @@ The full list is under Tools, Keyboard shortcuts.
 
 ## Where your data lives
 
+<img src="Design/readme/red/privacy.webp" width="100%" alt="Your files stay put. A gloved hand reaches into a black safe full of paper folders.">
+
 Open tabs, unsaved text and preferences are kept in `%APPDATA%\app.anonymousnotepad.desktop\` as `session.json`, `session-backup.json` and `settings.json`. Delete them to start clean.
 
 The only network request the app makes is the update check: it fetches `latest.json` from this repository's newest release at start-up and every six hours, and downloads the installer named there when you update. Nothing about you or your files is sent. An update is installed only when its signature matches the key built into the app. "Don't look" in Preferences, Updates, turns the check off. The "Search the web for the selection" command opens your own browser at the address set in Preferences.
@@ -176,7 +175,7 @@ Tests, the checks a pull request needs and a map of the source are in [CONTRIBUT
 
 ## Contributing and support
 
-Bug reports, ideas and pull requests are welcome; [CONTRIBUTING.md](CONTRIBUTING.md) has the set-up and the two rules about artwork and the network. Questions go to [SUPPORT.md](SUPPORT.md), and security problems to [SECURITY.md](SECURITY.md).
+Found a bug? Go ahead and snitch. Ideas and pull requests are welcome too; [CONTRIBUTING.md](CONTRIBUTING.md) has the set-up and the two rules about artwork and the network. Questions go to [SUPPORT.md](SUPPORT.md), and security problems to [SECURITY.md](SECURITY.md).
 
 ## Licence
 

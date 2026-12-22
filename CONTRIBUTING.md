@@ -52,7 +52,7 @@ All four run on every pull request. Run `npm run build` and `npm run notices` on
 | Themes and their places on the dial | `src/themes.ts`, `src/styles.css` |
 | Line, case, number and conversion tools | `src/textops.ts` |
 | Interface | `src/components/` |
-| Logo, screenshots and README pictures | `Design/` (the README pictures are drawn from `Design/source/`) |
+| Logo, screenshots and README pictures | `Design/` |
 | Research and roadmap | `docs/` |
 
 ## Where things go
