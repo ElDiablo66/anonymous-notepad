@@ -224,11 +224,13 @@ export function textOf(id: string, eol: Eol): string {
   return state ? state.doc.sliceString(0, undefined, eolText[eol]) : "";
 }
 
-export function markSaved(id: string): void {
+export function markSaved(id: string, written: Text): boolean {
   const state = stateOf(id);
-  if (!state) return;
-  savedTexts.set(id, state.doc);
-  patchDoc(id, { dirty: false });
+  if (!state) return false;
+  savedTexts.set(id, written);
+  const clean = state.doc === written || state.doc.eq(written);
+  patchDoc(id, { dirty: !clean });
+  return clean;
 }
 
 /** Marks a document as needing a save even though its text is unchanged (new encoding or line ending). */
@@ -328,8 +330,8 @@ export async function setLanguage(id: string, name: string): Promise<void> {
   }
 }
 
-export function snapshot(id: string): { text: string; cursor: number; bookmarks: number[] } | null {
+export function snapshot(id: string, includeText = true): { text: string; cursor: number; bookmarks: number[] } | null {
   const state = stateOf(id);
   if (!state) return null;
-  return { text: state.doc.toString(), cursor: state.selection.main.head, bookmarks: bookmarkPositions(state) };
+  return { text: includeText ? state.doc.toString() : "", cursor: state.selection.main.head, bookmarks: bookmarkPositions(state) };
 }

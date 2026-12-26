@@ -1,6 +1,6 @@
-import { Plus, PushPin, X } from "@phosphor-icons/react";
+import { Plus, PushPin, X, MagnifyingGlass, TerminalWindow, FileText, FileCode } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
-import type { MenuItem } from "../commands";
+import { pickFile, pickCommand, type MenuItem } from "../commands";
 import * as files from "../files";
 import { get, set, useStore } from "../store";
 import { openContextMenu } from "./Menus";
@@ -32,6 +32,7 @@ const tabMenu: MenuItem[] = [
 
 export function TabBar() {
   const docs = useStore((s) => s.docs);
+  const changed = docs.filter(d => d.dirty).length;
   const activeId = useStore((s) => s.activeId);
   const strip = useRef<HTMLDivElement>(null);
   const [dragId, setDragId] = useState<string | null>(null);
@@ -110,6 +111,8 @@ export function TabBar() {
             }}
           >
             {doc.pinned ? <PushPin size={12} weight="fill" className="tab-pin" aria-label="Pinned" /> : null}
+            {!doc.pinned && (doc.lang === "Plain text" || doc.lang === "Markdown"
+              ? <FileText size={14} className="tab-kind" /> : <FileCode size={14} className="tab-kind" />)}
             <span className="tab-name">{doc.name}</span>
             {doc.readOnly ? <span className="tab-flag">read-only</span> : null}
             <button
@@ -124,6 +127,15 @@ export function TabBar() {
             </button>
           </div>
         ))}
+      </div>
+      <div className="tab-actions">
+        {changed > 0 && <button type="button" className="changes-count" onClick={() => pickFile(true)} title="Review modified tabs">
+          {changed} modified
+        </button>}
+        <button type="button" className="tab-find" aria-label="Find tabs and recent files" title="Find tabs and recent files (Ctrl+P)" onClick={() => pickFile()}>
+          <MagnifyingGlass size={15} weight="bold" /><span>Find tab</span><kbd>Ctrl+P</kbd>
+        </button>
+        <button type="button" className="tab-new" aria-label="Command list" title="Commands (Ctrl+Shift+P)" onClick={pickCommand}><TerminalWindow size={17} /></button>
       </div>
       <button type="button" className="tab-new" aria-label="New tab" title="New (Ctrl+N)" onClick={() => files.newDoc()}>
         <Plus size={15} weight="bold" />

@@ -632,6 +632,51 @@ kbd {
 .tab-color-4::after { background: var(--tab-4); }
 .tab-color-5::after { background: var(--tab-5); }
 
+.tab-kind {
+  color: var(--text-soft);
+  flex: none;
+}
+.tab.is-active .tab-kind { color: var(--teal); }
+.tab-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 5px;
+  height: 100%;
+  flex: none;
+}
+.tab-actions .tab-new { margin: 0; }
+.tab-find, .changes-count {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 5px;
+  color: var(--text-soft);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.tab-find { background: var(--panel); border: 1px solid var(--line); }
+.changes-count { color: var(--accent); }
+.tab-find:hover, .changes-count:hover { background: var(--panel-high); color: var(--text); }
+.tab-find kbd { font: inherit; font-size: 11px; }
+.pick-name, .pick-name small {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+.pick-name small { color: var(--text-soft); font-size: 12px; margin-top: 2px; }
+.picker li button:has(small) { padding-block: 7px; }
+.picker kbd { flex: none; }
+@media (max-width: 790px) {
+  .tab-find kbd, .tab-find span { display: none; }
+  .tab-find, .changes-count { padding-inline: 5px; }
+}
+
 .tab-new {
   display: grid;
   place-items: center;

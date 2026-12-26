@@ -1,6 +1,6 @@
 // Opening, saving and closing documents, plus the saved session.
 
-import { createDoc, detectLanguage, markSaved, PLAIN, removeDoc, setLanguage, show, snapshot, textOf } from "./editor/core";
+import { createDoc, detectLanguage, markSaved, markUnsaved, PLAIN, removeDoc, setLanguage, show, snapshot, stateOf, textOf } from "./editor/core";
 import * as platform from "./platform";
 import { activeDoc, ask, type Doc, type Eol, get, newId, patchDoc, set, toast } from "./store";
 
@@ -109,7 +109,7 @@ export async function openBig(path: string): Promise<void> {
 
 export async function openPaths(paths: string[], options: { editor?: boolean } = {}): Promise<void> {
   for (const path of paths) {
-    const existing = get().docs.find((doc) => doc.path?.toLowerCase() === path.toLowerCase());
+    const existing = get().docs.find((doc) => doc.path && pathKey(doc.path) === pathKey(path));
     if (existing) {
       activate(existing.id);
       continue;
@@ -198,10 +198,11 @@ export async function openDialog(): Promise<void> {
   else if (!platform.desktop) toast("Opening files needs the desktop app");
 }
 
-async function writeDoc(doc: Doc, path: string): Promise<number | null> {
+async function writeDoc(doc: Doc, path: string): Promise<{mtime: number | null; encoding: string; bom: boolean}> {
   const text = textOf(doc.id, doc.eol);
   try {
-    return await platform.writeFile(path, text, doc.encoding, doc.bom);
+    const mtime = await platform.writeFile(path, text, doc.encoding, doc.bom);
+    return { mtime, encoding: doc.encoding, bom: doc.bom };
   } catch (error) {
     const message = describe(error);
     if (!message.includes("UNMAPPABLE")) throw error;
@@ -214,8 +215,8 @@ async function writeDoc(doc: Doc, path: string): Promise<number | null> {
       ],
     });
     if (answer.button !== "utf8") throw new Error("Not saved");
-    patchDoc(doc.id, { encoding: "UTF-8", bom: false });
-    return platform.writeFile(path, text, "UTF-8", false);
+    const mtime = await platform.writeFile(path, text, "UTF-8", false);
+    return { mtime, encoding: "UTF-8", bom: false };
   }
 }
 
@@ -229,39 +230,65 @@ function canSave(doc: Doc | undefined): doc is Doc {
   return !doc.pending;
 }
 
-export async function saveAs(id: string): Promise<boolean> {
-  const doc = get().docs.find((d) => d.id === id);
-  if (!canSave(doc)) return false;
-  const path = await platform.pickSavePath(doc.path ?? `${doc.name}.txt`);
-  if (!path) return false;
+const saving = new Set<string>();
+const writingPaths = new Set<string>();
+const pathKey = (path: string) => path.replaceAll("/", "\\").toLowerCase();
+
+async function saveTo(id: string, choosePath: boolean): Promise<boolean> {
+  if (saving.has(id)) return false;
+  const initial = get().docs.find((d) => d.id === id);
+  if (!canSave(initial)) return false;
+  saving.add(id);
+  let destination: string | undefined;
   try {
-    const mtime = await writeDoc(doc, path);
+    const path = choosePath || !initial.path
+      ? await platform.pickSavePath(initial.path ?? (initial.name + ".txt"))
+      : initial.path;
+    if (!path) return false;
+    const doc = get().docs.find((d) => d.id === id);
+    const written = stateOf(id)?.doc;
+    if (!canSave(doc) || !written) return false;
+    const key = pathKey(path);
+    if (writingPaths.has(key) || get().docs.some((other) => other.id !== id && other.path && pathKey(other.path) === key)) {
+      toast("Another tab is using this file. Choose a different name or close that tab first.");
+      return false;
+    }
+    destination = key;
+    writingPaths.add(key);
+    const result = await writeDoc(doc, path);
+    const current = get().docs.find((d) => d.id === id);
+    if (!current) return false;
+    const formatChanged = current.eol !== doc.eol || current.encoding !== doc.encoding || current.bom !== doc.bom;
     const name = path.split(/[\\/]/).pop() ?? path;
-    const renamed = name !== doc.name;
-    patchDoc(id, { path, name, mtime, changedOnDisk: false, readOnly: false });
-    markSaved(id);
-    remember(path);
-    if (renamed && doc.lang === PLAIN) void setLanguage(id, detectLanguage(name));
-    return true;
+    patchDoc(id, {
+      path, name, mtime: result.mtime, changedOnDisk: false,
+      ...(choosePath ? { readOnly: false } : {}),
+      ...(formatChanged ? {} : { encoding: result.encoding, bom: result.bom }),
+    });
+    if (choosePath || !doc.path) {
+      remember(path);
+      if (name !== doc.name && doc.lang === PLAIN) void setLanguage(id, detectLanguage(name));
+    }
+    if (formatChanged) {
+      markUnsaved(id);
+      return false;
+    }
+    return markSaved(id, written);
   } catch (error) {
     toast(describe(error));
     return false;
+  } finally {
+    if (destination) writingPaths.delete(destination);
+    saving.delete(id);
   }
 }
 
-export async function save(id: string): Promise<boolean> {
-  const doc = get().docs.find((d) => d.id === id);
-  if (!canSave(doc)) return false;
-  if (!doc.path) return saveAs(id);
-  try {
-    const mtime = await writeDoc(doc, doc.path);
-    patchDoc(id, { mtime, changedOnDisk: false });
-    markSaved(id);
-    return true;
-  } catch (error) {
-    toast(describe(error));
-    return false;
-  }
+export function saveAs(id: string): Promise<boolean> {
+  return saveTo(id, true);
+}
+
+export function save(id: string): Promise<boolean> {
+  return saveTo(id, false);
 }
 
 export async function saveCopy(id: string): Promise<void> {
@@ -312,6 +339,7 @@ function dropDoc(id: string): void {
 
 /** Closes one tab, asking first when it has unsaved changes. Returns false when the user cancels. */
 export async function closeDoc(id: string): Promise<boolean> {
+  if (saving.has(id)) return false;
   const doc = get().docs.find((d) => d.id === id);
   if (!doc) return true;
   if (doc.dirty) {
@@ -486,7 +514,7 @@ export async function saveSession(): Promise<void> {
   if (!sessionReady) return;
   const state = get();
   const docs: SavedDoc[] = [];
-  for (const doc of state.docs) {
+  for (const doc of state.settings.restoreSession ? state.docs : []) {
     if (doc.pending) {
       // Not read yet, so its saved entry is still exact.
       const waiting = pendingDocs.get(doc.id);
@@ -498,9 +526,9 @@ export async function saveSession(): Promise<void> {
       docs.push({ name: doc.name, path: doc.path, encoding: doc.encoding, bom: doc.bom, eol: doc.eol, lang: doc.lang, pinned: doc.pinned, color: doc.color, cursor: 0, bookmarks: [], big: true });
       continue;
     }
-    const snap = snapshot(doc.id);
-    if (!snap) continue;
     const keepText = !doc.path || doc.dirty;
+    const snap = snapshot(doc.id, keepText);
+    if (!snap) continue;
     if (!doc.path && snap.text === "") continue;
     docs.push({
       name: doc.name,
@@ -518,7 +546,7 @@ export async function saveSession(): Promise<void> {
   }
   const activeDocument = activeDoc();
   const session: SavedSession = {
-    docs: state.settings.restoreSession ? docs : [],
+    docs,
     active: Math.max(0, docs.findIndex((doc) => doc.name === activeDocument?.name && doc.path === activeDocument?.path)),
     recent: state.recent,
     workspace: state.workspace,

@@ -111,7 +111,7 @@ cargo run --release --manifest-path src-tauri/Cargo.toml --example bench -- big 
 2. Run it. It installs for your user only and needs no administrator rights.
 3. The installer isn't code signed, so Windows SmartScreen warns the first time. Choose "More info", then "Run anyway". Each release lists the file's SHA-256 if you want to check your download.
 
-From 0.4.0 on the app updates itself from this repository's releases; Preferences, Updates, has the choice of installing at start-up, being told, or not looking. To move up from 0.3.x, run the newer installer over the old one once. Your tabs and preferences are kept. Windows 11 is the only system it has been built and tried on.
+**Upgrading from 0.4.1 or earlier?** Save your work, close Notepad and run the latest installer once. The updater signing key changed in 0.4.2. Older versions cannot verify new releases. After that, use Preferences > Updates to install updates at startup, get a notification or turn checks off. The app has been tested on Windows 11.
 
 ## Keys worth knowing
 

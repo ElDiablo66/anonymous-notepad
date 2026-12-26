@@ -27,12 +27,16 @@ export function Picker() {
   const shown = useMemo(() => {
     if (!picker) return [];
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-    return picker.items.filter((item) => words.every((word) => item.label.toLowerCase().includes(word))).slice(0, 200);
+    return picker.items.filter((item) => {
+      if (!words.length) return true;
+      const text = (item.detail ? [item.label, item.detail, item.hint].join(" ") : item.label).toLowerCase();
+      return words.every((word) => text.includes(word));
+    });
   }, [picker, query]);
 
   useEffect(() => {
     list.current?.children[index]?.scrollIntoView({ block: "nearest" });
-  }, [index]);
+  }, [index, shown]);
 
   if (!picker) return null;
   const close = () => {
@@ -60,7 +64,8 @@ export function Picker() {
             setIndex(0);
           }}
           onKeyDown={(event) => {
-            if (event.key === "ArrowDown") (event.preventDefault(), setIndex((i) => Math.min(shown.length - 1, i + 1)));
+            if (event.nativeEvent.isComposing) return;
+            if (event.key === "ArrowDown" && shown.length) (event.preventDefault(), setIndex((i) => Math.min(shown.length - 1, i + 1)));
             else if (event.key === "ArrowUp") (event.preventDefault(), setIndex((i) => Math.max(0, i - 1)));
             else if (event.key === "Enter") (event.preventDefault(), choose(index));
             else if (event.key === "Escape") close();
@@ -70,8 +75,10 @@ export function Picker() {
           {shown.map((item, position) => (
             <li key={`${item.label}-${position}`} role="option" aria-selected={position === index}>
               <button type="button" className={position === index ? "is-on" : ""} onMouseEnter={() => setIndex(position)} onClick={() => choose(position)}>
-                <span>{item.label}</span>
-                {item.hint ? <kbd>{item.hint.replace("Arrow", "")}</kbd> : null}
+                <span className="pick-name">{item.label}
+                  {item.detail && <small title={item.detail}>{item.detail}</small>}
+                </span>
+                {item.hint ? <kbd>{item.detail ? item.hint : item.hint.replace("Arrow", "")}</kbd> : null}
               </button>
             </li>
           ))}

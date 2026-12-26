@@ -110,6 +110,7 @@ export type FindTab = "find" | "replace" | "files" | "replaceFiles" | "mark";
 export type SheetName = "preferences" | "hash" | "summary" | "column" | "about" | "shortcuts";
 
 export interface PickItem {
+  detail?: string;
   label: string;
   hint?: string;
   run: () => void;

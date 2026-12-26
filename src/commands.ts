@@ -224,6 +224,29 @@ export function pickEncoding(): void {
   set({ picker: { placeholder: "Reopen with encoding", items } });
 }
 
+export function pickFile(changesOnly = false): void {
+  const { docs, activeId, recent } = get();
+  const items: PickItem[] = docs.filter(d => !changesOnly || d.dirty).map(doc => ({
+    label: doc.name,
+    detail: doc.path ?? "Unsaved file",
+    hint: [doc.dirty && "Modified", doc.pinned && "Pinned", doc.id === activeId && "Current"].filter(Boolean).join(" · ") || "Open",
+    run: () => files.activate(doc.id),
+  }));
+  if (!changesOnly) {
+    const open = new Set(docs.map(d => d.path?.toLowerCase()));
+    for (const path of recent) {
+      if (open.has(path.toLowerCase())) continue;
+      items.push({
+        label: path.split(/[\\/]/).pop() || path,
+        detail: path,
+        hint: "Recent",
+        run: () => void files.openPaths([path]),
+      });
+    }
+  }
+  set({ picker: { placeholder: changesOnly ? "Find a modified tab" : "Find a tab or recent file by name or path", items } });
+}
+
 export function pickCommand(): void {
   const items: PickItem[] = [...registry.values()].map((command) => ({
     label: command.title,
@@ -548,6 +571,7 @@ add({ id: "view.folder", title: "Folder workspace", keys: "Ctrl+Alt+W", checked:
 add({ id: "view.docs", title: "Document list", checked: () => get().side === "docs", run: () => toggleSide("docs") });
 add({ id: "view.functions", title: "Function list", checked: () => get().side === "functions", run: () => toggleSide("functions") });
 add({ id: "view.summary", title: "Summary…", run: () => openSheet("summary") });
+add({ id: "view.files", title: "Find tabs and recent files…", keys: "Ctrl+P", run: () => pickFile() });
 add({ id: "view.palette", title: "Command list…", keys: "Ctrl+Shift+P", run: pickCommand });
 add({ id: "tab.next", title: "Next tab", keys: "Ctrl+Tab", run: () => switchTab(1) });
 add({ id: "tab.previous", title: "Previous tab", keys: "Ctrl+Shift+Tab", run: () => switchTab(-1) });
@@ -856,6 +880,7 @@ export const menus: Menu[] = [
         ],
       },
       "view.summary",
+      "view.files",
       "view.palette",
     ],
   },

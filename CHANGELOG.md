@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.4.2, 26 November 2026
+## 0.4.2, 26 December 2026
+
+Install this version manually once. Earlier versions use a different updater signing key.
+
+- Press Ctrl+P to find tabs and recent files by name or folder. Click the modified count to see unsaved tabs.
+- Save As checks whether another tab is using the same file. Edits made while a save finishes stay marked as unsaved.
+- Session backups skip copying clean text for files already on disk.
 
 Fixed
 
